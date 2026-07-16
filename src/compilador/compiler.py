@@ -28,18 +28,21 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         source = args.input.read_text(encoding="utf-8")
+
         if args.tokens:
             for token in tokenize(source):
                 print(f"{token.type:<15} {token.value!r} linha={token.lineno}")
             return 0
 
         program = parse(source)
+
         if args.ast:
             pprint.pp(program)
             return 0
 
         symbols = SemanticAnalyzer().analyze(program)
         generated = CodeGenerator(symbols).generate(program)
+        # Com -o escreve em ficheiro e sem -o escreve no terminal
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(generated, encoding="utf-8")

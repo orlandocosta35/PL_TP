@@ -5,6 +5,7 @@ import ply.lex as lex
 from .errors import LexicalError
 
 
+# Palavras reservadas, que sao reconhecidas como tokens "especiais"
 reserved = {
     "program": "PROGRAM",
     "var": "VAR",
@@ -32,6 +33,7 @@ reserved = {
     "writeln": "WRITELN",
 }
 
+# Tokens que o parser reconhece
 tokens = [
     "ID",
     "NUMBER",
@@ -57,6 +59,7 @@ tokens = [
     "RBRACKET",
 ] + list(reserved.values())
 
+# Tokens capturados por um regex
 t_ASSIGN = r":="
 t_RANGE = r"\.\."
 t_LE = r"<="
@@ -77,26 +80,31 @@ t_RPAREN = r"\)"
 t_LBRACKET = r"\["
 t_RBRACKET = r"\]"
 
+# espaços e tabs nao interessam
 t_ignore = " \t\r"
 
 
+# comentarios ignorados (relevante, no entanto, contagem de linha em caso de erro)
 def t_COMMENT(t):
     r"\{[^}]*\}|\(\*(.|\n)*?\*\)|//.*"
     t.lexer.lineno += t.value.count("\n")
 
 
+# guardar apenas conteudo das strings
 def t_STRING_LITERAL(t):
     r"'([^']|'')*'"
     t.value = t.value[1:-1].replace("''", "'")
     return t
 
 
+# Numeros inteiros sao convertidos para int
 def t_NUMBER(t):
     r"\d+"
     t.value = int(t.value)
     return t
 
 
+# IDs sao convertidos para minusculas e verifica-se se sao palavras reservadas
 def t_ID(t):
     r"[A-Za-z_][A-Za-z0-9_]*"
     value = t.value.lower()
@@ -105,11 +113,13 @@ def t_ID(t):
     return t
 
 
+# Mantem a linha correta para erros
 def t_newline(t):
     r"\n+"
     t.lexer.lineno += len(t.value)
 
 
+# Qualquer caracter desconhecido para aqui
 def t_error(t):
     raise LexicalError(
         f"Caracter inesperado {t.value[0]!r} na linha {t.lexer.lineno}"
@@ -118,6 +128,7 @@ def t_error(t):
 
 def build_lexer(**kwargs):
     return lex.lex(**kwargs)
+
 
 
 def tokenize(source: str):

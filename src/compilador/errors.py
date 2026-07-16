@@ -1,15 +1,15 @@
 class CompilerError(Exception):
-    """Base class for compiler errors."""
+    """Erro base do compilador."""
 
 
 class LexicalError(CompilerError):
-    """Raised when the lexer finds an invalid character."""
+    """Erro quando o lexer encontra um caracter invalido."""
 
 
 class ParseError(CompilerError):
-    """Raised when the parser finds invalid syntax."""
+    """Erro quando o parser encontra sintaxe invalida."""
 
 
 class SemanticError(CompilerError):
-    """Raised when semantic validation fails."""
+    """Erro quando a analise semantica falha."""
 
